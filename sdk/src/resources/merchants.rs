@@ -14,15 +14,21 @@ pub struct BasePerson {
         setter(strip_option, doc = "Sets [`address`](BasePerson::address).")
     )]
     pub address: Option<MerchantsAddress>,
-    /// The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, doc = "Sets [`attributes`](BasePerson::attributes).")
+    )]
+    pub attributes: Option<MerchantsAttributes>,
+    /// The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM, or YYYY.
     ///
     /// Example: `1980-01-12`
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(
         default,
-        setter(strip_option, doc = "Sets [`birthdate`](BasePerson::birthdate).")
+        setter(strip_option, into, doc = "Sets [`birthdate`](BasePerson::birthdate).")
     )]
-    pub birthdate: Option<crate::datetime::Date>,
+    pub birthdate: Option<String>,
     /// Reflects the status of changes submitted through the `PATCH` endpoints for the Merchant or Persons. If some changes have not been applied yet, the status will be `pending`. If all changes have been applied, the status `done`.
     /// The status is only returned after write operations or on read endpoints when the `version` query parameter is provided.
     ///
@@ -401,6 +407,7 @@ pub struct BusinessProfile {
     /// The business's publicly available website.
     ///
     /// Constraints:
+    /// - format: `uri`
     /// - min length: 1
     /// - max length: 255
     ///
@@ -529,6 +536,7 @@ pub struct Company {
     /// HTTP(S) URL of the company's website.
     ///
     /// Constraints:
+    /// - format: `uri`
     /// - min length: 1
     /// - max length: 255
     ///
@@ -743,11 +751,26 @@ pub struct Merchant {
 }
 /// An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses is `state`, whereas in Chile it's `region`.
 /// Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored.
+/// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+/// Locations don't support the structured street fields yet and reject them.
 #[derive(
     Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
 )]
 #[builder(doc)]
 pub struct MerchantsAddress {
+    /// Further street lines after the street name and building number, for example an apartment. At most one line is supported.
+    ///
+    /// Constraints:
+    /// - max items: 1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`additional_address_lines`](MerchantsAddress::additional_address_lines)."
+        )
+    )]
+    pub additional_address_lines: Option<Vec<String>>,
     /// In Spain, an autonomous community is the first sub-national level of political and administrative division.
     ///
     /// Constraints:
@@ -764,6 +787,22 @@ pub struct MerchantsAddress {
         )
     )]
     pub autonomous_community: Option<String>,
+    /// The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N` for addresses without a number. Requires `street_name`.
+    ///
+    /// Constraints:
+    /// - max length: 10
+    ///
+    /// Example: `1500`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`building_number`](MerchantsAddress::building_number)."
+        )
+    )]
+    pub building_number: Option<String>,
     /// The city of the address.
     ///
     /// Constraints:
@@ -860,6 +899,22 @@ pub struct MerchantsAddress {
         )
     )]
     pub eircode: Option<String>,
+    /// A locality represents a suburb or locality as used in postal addresses in Australia.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Kensington`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`locality`](MerchantsAddress::locality)."
+        )
+    )]
+    pub locality: Option<String>,
     /// A municipality is usually a single administrative division having corporate status and powers of self-government or jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as Colombia.
     ///
     /// Constraints:
@@ -973,6 +1028,22 @@ pub struct MerchantsAddress {
         )
     )]
     pub street_address: Option<Vec<String>>,
+    /// The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is set. Together with the building number and separator, the composed street line must fit the 100 character database column.
+    ///
+    /// Constraints:
+    /// - max length: 88
+    ///
+    /// Example: `Rua Augusta`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`street_name`](MerchantsAddress::street_name)."
+        )
+    )]
+    pub street_name: Option<String>,
     /// A US system of postal codes used by the United States Postal Service (USPS).
     ///
     /// Constraints:
@@ -990,8 +1061,9 @@ pub struct MerchantsAddress {
     )]
     pub zip_code: Option<String>,
 }
-/// Object metadata which should only be writable for internal applications, and readable by all clients.
-/// **Warning**: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON object.
+/// Object metadata of a Company or a Person, readable by all clients.
+/// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
+/// The public Merchants API doesn't return the `business_explanation` Company attribute.
 #[derive(
     Debug,
     Clone,
@@ -1072,15 +1144,21 @@ pub struct Person {
         setter(strip_option, doc = "Sets [`address`](Person::address).")
     )]
     pub address: Option<MerchantsAddress>,
-    /// The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, doc = "Sets [`attributes`](Person::attributes).")
+    )]
+    pub attributes: Option<MerchantsAttributes>,
+    /// The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM, or YYYY.
     ///
     /// Example: `1980-01-12`
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(
         default,
-        setter(strip_option, doc = "Sets [`birthdate`](Person::birthdate).")
+        setter(strip_option, into, doc = "Sets [`birthdate`](Person::birthdate).")
     )]
-    pub birthdate: Option<crate::datetime::Date>,
+    pub birthdate: Option<String>,
     /// Reflects the status of changes submitted through the `PATCH` endpoints for the Merchant or Persons. If some changes have not been applied yet, the status will be `pending`. If all changes have been applied, the status `done`.
     /// The status is only returned after write operations or on read endpoints when the `version` query parameter is provided.
     ///
