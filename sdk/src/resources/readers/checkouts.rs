@@ -82,21 +82,6 @@ pub struct CreateReaderCheckoutRequest {
         )
     )]
     pub installments: Option<crate::Nullable<i64>>,
-    /// The payment method type for the transaction. Defaults to `card`.
-    ///
-    /// Use `pix` to initiate a Pix QR-code payment flow on the device.
-    /// Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-    ///
-    /// Example: `card`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`payment_type`](CreateReaderCheckoutRequest::payment_type)."
-        )
-    )]
-    pub payment_type: Option<CreateReaderCheckoutRequestPaymentType>,
     /// Webhook URL to which the payment result will be sent.
     /// It must be a HTTPS url.
     ///
@@ -292,21 +277,6 @@ pub enum CreateReaderCheckoutRequestCardType {
     #[serde(untagged)]
     Other(String),
 }
-/// The payment method type for the transaction. Defaults to `card`.
-///
-/// Use `pix` to initiate a Pix QR-code payment flow on the device.
-/// Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-///
-/// Example: `card`
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum CreateReaderCheckoutRequestPaymentType {
-    #[serde(rename = "card")]
-    Card,
-    #[serde(rename = "pix")]
-    Pix,
-    #[serde(untagged)]
-    Other(String),
-}
 /// Amount to charge in minor units. Use the decimal places for the currency.
 /// CLP, COP, and HUF use zero decimal places.
 ///
@@ -376,8 +346,6 @@ pub enum GetReaderCheckoutResponseDataCardType {
 pub enum GetReaderCheckoutResponseDataPaymentType {
     #[serde(rename = "card")]
     Card,
-    #[serde(rename = "pix")]
-    Pix,
     #[serde(untagged)]
     Other(String),
 }
@@ -604,21 +572,6 @@ pub enum CreateRequestCardType {
     #[serde(untagged)]
     Other(String),
 }
-/// The payment method type for the transaction. Defaults to `card`.
-///
-/// Use `pix` to initiate a Pix QR-code payment flow on the device.
-/// Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-///
-/// Example: `card`
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum CreateRequestPaymentType {
-    #[serde(rename = "card")]
-    Card,
-    #[serde(rename = "pix")]
-    Pix,
-    #[serde(untagged)]
-    Other(String),
-}
 /// Amount to charge in minor units. Use the decimal places for the currency.
 /// CLP, COP, and HUF use zero decimal places.
 ///
@@ -713,21 +666,6 @@ pub struct CreateRequest {
         )
     )]
     pub installments: Option<crate::Nullable<i64>>,
-    /// The payment method type for the transaction. Defaults to `card`.
-    ///
-    /// Use `pix` to initiate a Pix QR-code payment flow on the device.
-    /// Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-    ///
-    /// Example: `card`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`payment_type`](CreateRequest::payment_type)."
-        )
-    )]
-    pub payment_type: Option<CreateRequestPaymentType>,
     /// Webhook URL to which the payment result will be sent.
     /// It must be a HTTPS url.
     ///
