@@ -407,7 +407,6 @@ pub struct BusinessProfile {
     /// The business's publicly available website.
     ///
     /// Constraints:
-    /// - format: `uri`
     /// - min length: 1
     /// - max length: 255
     ///
