@@ -831,6 +831,27 @@ pub struct CheckoutUpdateRequest {
     )]
     pub valid_until: Option<crate::Nullable<crate::datetime::DateTime>>,
 }
+/// Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the payment is processed as merchant-initiated with `unscheduled` usage.
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct CredentialsOnFile {
+    /// Who initiates the payment. Use `customer` when the customer is present and starts the payment, for example by paying with a saved card at checkout. The payment then goes through 3D Secure and can return a `next_step` challenge. Use `merchant` when you charge the saved card without the customer taking part, for example for a subscription.
+    ///
+    /// Example: `customer`
+    #[builder(setter(doc = "Sets [`initiator`](CredentialsOnFile::initiator)."))]
+    pub initiator: CredentialsOnFileInitiator,
+    /// Type of the stored-card payment. Use `recurring` for payments in a series on a fixed schedule, and `unscheduled` for payments at irregular times. Defaults to `unscheduled`.
+    ///
+    /// Example: `unscheduled`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, doc = "Sets [`usage`](CredentialsOnFile::usage).")
+    )]
+    pub usage: Option<CredentialsOnFileUsage>,
+}
 /// Details of a request validation error.
 #[derive(
     Debug,
@@ -945,6 +966,15 @@ pub struct ProcessCheckout {
         setter(strip_option, doc = "Sets [`card`](ProcessCheckout::card).")
     )]
     pub card: Option<Card>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`credentials_on_file`](ProcessCheckout::credentials_on_file)."
+        )
+    )]
+    pub credentials_on_file: Option<CredentialsOnFile>,
     /// Customer identifier associated with the saved payment instrument. Required when `token` is provided.
     ///
     /// Example: `MEDKHDTI`
@@ -1509,6 +1539,30 @@ pub struct CheckoutSuccessTransactionsItem {
         )
     )]
     pub vat_amount: Option<f32>,
+}
+/// Who initiates the payment. Use `customer` when the customer is present and starts the payment, for example by paying with a saved card at checkout. The payment then goes through 3D Secure and can return a `next_step` challenge. Use `merchant` when you charge the saved card without the customer taking part, for example for a subscription.
+///
+/// Example: `customer`
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum CredentialsOnFileInitiator {
+    #[serde(rename = "customer")]
+    Customer,
+    #[serde(rename = "merchant")]
+    Merchant,
+    #[serde(untagged)]
+    Other(String),
+}
+/// Type of the stored-card payment. Use `recurring` for payments in a series on a fixed schedule, and `unscheduled` for payments at irregular times. Defaults to `unscheduled`.
+///
+/// Example: `unscheduled`
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum CredentialsOnFileUsage {
+    #[serde(rename = "recurring")]
+    Recurring,
+    #[serde(rename = "unscheduled")]
+    Unscheduled,
+    #[serde(untagged)]
+    Other(String),
 }
 #[derive(
     Debug,
@@ -2080,6 +2134,15 @@ pub struct ProcessRequest {
         setter(strip_option, doc = "Sets [`card`](ProcessRequest::card).")
     )]
     pub card: Option<Card>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`credentials_on_file`](ProcessRequest::credentials_on_file)."
+        )
+    )]
+    pub credentials_on_file: Option<CredentialsOnFile>,
     /// Customer identifier associated with the saved payment instrument. Required when `token` is provided.
     ///
     /// Example: `MEDKHDTI`
