@@ -2,6 +2,32 @@
 
 //! Create, retrieve, and terminate payments on a card reader.
 pub use crate::resources::common::*;
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct Affiliate {
+    #[builder(setter(into, doc = "Sets [`app_id`](Affiliate::app_id)."))]
+    pub app_id: String,
+    #[builder(setter(into, doc = "Sets [`key`](Affiliate::key)."))]
+    pub key: String,
+}
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct Amount {
+    /// Currency ISO 4217 code
+    ///
+    /// Example: `MXN`
+    #[builder(setter(into, doc = "Sets [`currency`](Amount::currency)."))]
+    pub currency: String,
+    /// Amount in minor units (e.g. cents).
+    ///
+    /// Example: `1000`
+    #[builder(setter(doc = "Sets [`value`](Amount::value)."))]
+    pub value: i64,
+}
 /// Payment details for a Reader Checkout.
 #[derive(
     Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
@@ -159,6 +185,99 @@ pub struct CreateReaderCheckoutResponse {
 pub struct GetReaderCheckoutResponse {
     #[builder(setter(doc = "Sets [`data`](GetReaderCheckoutResponse::data)."))]
     pub data: GetReaderCheckoutResponseData,
+}
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct ReaderPaymentRequestParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`affiliate`](ReaderPaymentRequestParams::affiliate)."
+        )
+    )]
+    pub affiliate: Option<ReaderPaymentRequestParamsAffiliate>,
+    /// Caller-supplied correlation identifier, used as the idempotency key.
+    ///
+    /// Example: `19e12390-72cf-4f9f-80b5-b0c8a67fa43f`
+    #[builder(setter(
+        into,
+        doc = "Sets [`client_transaction_id`](ReaderPaymentRequestParams::client_transaction_id)."
+    ))]
+    pub client_transaction_id: String,
+    /// Portion of total_amount that is a tip, in minor units.
+    ///
+    /// Example: `200`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`tip_amount`](ReaderPaymentRequestParams::tip_amount)."
+        )
+    )]
+    pub tip_amount: Option<i64>,
+    #[builder(setter(doc = "Sets [`total_amount`](ReaderPaymentRequestParams::total_amount)."))]
+    pub total_amount: Amount,
+}
+#[derive(
+    Debug,
+    Clone,
+    Default,
+    PartialEq,
+    serde::Serialize,
+    serde::Deserialize,
+    typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct ReaderPaymentResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, doc = "Sets [`data`](ReaderPaymentResponse::data).")
+    )]
+    pub data: Option<ReaderPaymentResponseData>,
+}
+#[derive(
+    Debug,
+    Clone,
+    Default,
+    PartialEq,
+    serde::Serialize,
+    serde::Deserialize,
+    typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct ReaderPaymentResponseData {
+    /// Caller-supplied correlation identifier that was provided in the request.
+    ///
+    /// Example: `3fa85f64-5717-4562-b3fc-2c963f66afa6`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`client_transaction_id`](ReaderPaymentResponseData::client_transaction_id)."
+        )
+    )]
+    pub client_transaction_id: Option<String>,
+    /// Transaction code returned by the acquirer/processing entity after processing the transaction.
+    ///
+    /// Example: `TEENSK4W2K`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`transaction_code`](ReaderPaymentResponseData::transaction_code)."
+        )
+    )]
+    pub transaction_code: Option<String>,
 }
 /// Optional object containing data for transactions from ERP integrators in Greece that comply with the AADE 1155 protocol.
 /// When such regulatory/business requirements apply, this object must be provided and contains the data needed to validate the transaction with the AADE signature provider.
@@ -467,6 +586,19 @@ pub struct GetReaderCheckoutResponseData {
     #[builder(setter(doc = "Sets [`valid_until`](GetReaderCheckoutResponseData::valid_until)."))]
     pub valid_until: crate::datetime::DateTime,
 }
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct ReaderPaymentRequestParamsAffiliate {
+    #[builder(setter(
+        into,
+        doc = "Sets [`app_id`](ReaderPaymentRequestParamsAffiliate::app_id)."
+    ))]
+    pub app_id: String,
+    #[builder(setter(into, doc = "Sets [`key`](ReaderPaymentRequestParamsAffiliate::key)."))]
+    pub key: String,
+}
 /// Optional object containing data for transactions from ERP integrators in Greece that comply with the AADE 1155 protocol.
 /// When such regulatory/business requirements apply, this object must be provided and contains the data needed to validate the transaction with the AADE signature provider.
 #[derive(
@@ -594,6 +726,16 @@ pub struct CreateRequestTotalAmount {
     /// Example: `1000`
     #[builder(setter(doc = "Sets [`value`](CreateRequestTotalAmount::value)."))]
     pub value: i64,
+}
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct CreateOnGoRequestAffiliate {
+    #[builder(setter(into, doc = "Sets [`app_id`](CreateOnGoRequestAffiliate::app_id)."))]
+    pub app_id: String,
+    #[builder(setter(into, doc = "Sets [`key`](CreateOnGoRequestAffiliate::key)."))]
+    pub key: String,
 }
 /// A checkout initial attributes
 #[derive(
@@ -725,6 +867,44 @@ pub struct CreateRequest {
     #[builder(setter(doc = "Sets [`total_amount`](CreateRequest::total_amount)."))]
     pub total_amount: CreateRequestTotalAmount,
 }
+/// Payment details to initiate on the reader.
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct CreateOnGoRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`affiliate`](CreateOnGoRequest::affiliate)."
+        )
+    )]
+    pub affiliate: Option<CreateOnGoRequestAffiliate>,
+    /// Caller-supplied correlation identifier, used as the idempotency key.
+    ///
+    /// Example: `19e12390-72cf-4f9f-80b5-b0c8a67fa43f`
+    #[builder(setter(
+        into,
+        doc = "Sets [`client_transaction_id`](CreateOnGoRequest::client_transaction_id)."
+    ))]
+    pub client_transaction_id: String,
+    /// Portion of total_amount that is a tip, in minor units.
+    ///
+    /// Example: `200`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`tip_amount`](CreateOnGoRequest::tip_amount)."
+        )
+    )]
+    pub tip_amount: Option<i64>,
+    #[builder(setter(doc = "Sets [`total_amount`](CreateOnGoRequest::total_amount)."))]
+    pub total_amount: Amount,
+}
 use crate::client::Client;
 #[derive(Debug, PartialEq)]
 pub enum CreateErrorBody {
@@ -764,6 +944,23 @@ pub enum TerminateErrorBody {
     UnprocessableEntity(Problem),
 }
 impl crate::error::ProblemDetails for TerminateErrorBody {
+    fn problem(&self) -> Option<&crate::resources::common::Problem> {
+        match self {
+            Self::BadRequest(problem) => Some(problem),
+            Self::Unauthorized(problem) => Some(problem),
+            Self::NotFound(problem) => Some(problem),
+            Self::UnprocessableEntity(problem) => Some(problem),
+        }
+    }
+}
+#[derive(Debug, PartialEq)]
+pub enum CreateOnGoErrorBody {
+    BadRequest(Problem),
+    Unauthorized(Problem),
+    NotFound(Problem),
+    UnprocessableEntity(Problem),
+}
+impl crate::error::ProblemDetails for CreateOnGoErrorBody {
     fn problem(&self) -> Option<&crate::resources::common::Problem> {
         match self {
             Self::BadRequest(problem) => Some(problem),
@@ -996,6 +1193,78 @@ impl<'a> ReaderCheckoutsClient<'a> {
                 Err(crate::error::SdkError::from_response(response, |raw| {
                     serde_json::from_slice::<Problem>(raw)
                         .map(TerminateErrorBody::UnprocessableEntity)
+                })
+                .await)
+            }
+            _ => Err(crate::error::SdkError::unexpected_response(response).await),
+        }
+    }
+    /// Create a Go Reader Payment
+    ///
+    /// Initiates a payment on the SumUp Go terminal identified by the reader ID.
+    ///
+    /// Use `client_transaction_id` as an idempotency key: retrying the request with the same value returns the result of the original payment instead of creating a duplicate.
+    ///
+    /// Responses:
+    /// - 200: Returns the result of the payment initiated on the reader.
+    /// - 400: The request is invalid.
+    /// - 401: Authentication failed or missing required scope.
+    /// - 404: The requested Reader resource does not exist.
+    /// - 422: The request could not be processed as it violates a business rule.
+    pub async fn create_on_go(
+        &self,
+        merchant_code: impl AsRef<str>,
+        reader_id: impl AsRef<str>,
+        body: CreateOnGoRequest,
+    ) -> crate::error::SdkResult<ReaderPaymentResponse, CreateOnGoErrorBody> {
+        let path = format!(
+            "/v0/merchants/{}/readers/{}/go-checkout",
+            merchant_code.as_ref(),
+            reader_id.as_ref()
+        );
+        let url = format!("{}{}", self.client.base_url(), path);
+        let mut request = self
+            .client
+            .http_client()
+            .post(&url)
+            .header("User-Agent", crate::version::user_agent())
+            .timeout(self.client.timeout())
+            .json(&body);
+        if let Some(authorization) = self.client.authorization() {
+            request = request.header("Authorization", format!("Bearer {}", authorization));
+        }
+        for (header_name, header_value) in self.client.runtime_headers() {
+            request = request.header(*header_name, header_value);
+        }
+        let response = request.send().await?;
+        let status = response.status();
+        match status {
+            reqwest::StatusCode::OK => {
+                let data: ReaderPaymentResponse = response.json().await?;
+                Ok(data)
+            }
+            reqwest::StatusCode::BAD_REQUEST => {
+                Err(crate::error::SdkError::from_response(response, |raw| {
+                    serde_json::from_slice::<Problem>(raw).map(CreateOnGoErrorBody::BadRequest)
+                })
+                .await)
+            }
+            reqwest::StatusCode::UNAUTHORIZED => {
+                Err(crate::error::SdkError::from_response(response, |raw| {
+                    serde_json::from_slice::<Problem>(raw).map(CreateOnGoErrorBody::Unauthorized)
+                })
+                .await)
+            }
+            reqwest::StatusCode::NOT_FOUND => {
+                Err(crate::error::SdkError::from_response(response, |raw| {
+                    serde_json::from_slice::<Problem>(raw).map(CreateOnGoErrorBody::NotFound)
+                })
+                .await)
+            }
+            reqwest::StatusCode::UNPROCESSABLE_ENTITY => {
+                Err(crate::error::SdkError::from_response(response, |raw| {
+                    serde_json::from_slice::<Problem>(raw)
+                        .map(CreateOnGoErrorBody::UnprocessableEntity)
                 })
                 .await)
             }

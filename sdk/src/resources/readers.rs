@@ -22,32 +22,6 @@ impl crate::events::EventSpec for ReaderDeleted {
 }
 /// Event notification for this event type.
 pub type ReaderDeletedEvent = crate::events::Event<ReaderDeleted>;
-#[derive(
-    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct Affiliate {
-    #[builder(setter(into, doc = "Sets [`app_id`](Affiliate::app_id)."))]
-    pub app_id: String,
-    #[builder(setter(into, doc = "Sets [`key`](Affiliate::key)."))]
-    pub key: String,
-}
-#[derive(
-    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct Amount {
-    /// Currency ISO 4217 code
-    ///
-    /// Example: `MXN`
-    #[builder(setter(into, doc = "Sets [`currency`](Amount::currency)."))]
-    pub currency: String,
-    /// Amount in minor units (e.g. cents).
-    ///
-    /// Example: `1000`
-    #[builder(setter(doc = "Sets [`value`](Amount::value)."))]
-    pub value: i64,
-}
 /// A physical card reader device that can accept in-person payments.
 #[derive(
     Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
@@ -127,99 +101,6 @@ pub struct ReaderDevice {
     #[builder(setter(doc = "Sets [`model`](ReaderDevice::model)."))]
     pub model: ReaderDeviceModel,
 }
-#[derive(
-    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct ReaderPaymentRequestParams {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`affiliate`](ReaderPaymentRequestParams::affiliate)."
-        )
-    )]
-    pub affiliate: Option<ReaderPaymentRequestParamsAffiliate>,
-    /// Caller-supplied correlation identifier, used as the idempotency key.
-    ///
-    /// Example: `19e12390-72cf-4f9f-80b5-b0c8a67fa43f`
-    #[builder(setter(
-        into,
-        doc = "Sets [`client_transaction_id`](ReaderPaymentRequestParams::client_transaction_id)."
-    ))]
-    pub client_transaction_id: String,
-    /// Portion of total_amount that is a tip, in minor units.
-    ///
-    /// Example: `200`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`tip_amount`](ReaderPaymentRequestParams::tip_amount)."
-        )
-    )]
-    pub tip_amount: Option<i64>,
-    #[builder(setter(doc = "Sets [`total_amount`](ReaderPaymentRequestParams::total_amount)."))]
-    pub total_amount: Amount,
-}
-#[derive(
-    Debug,
-    Clone,
-    Default,
-    PartialEq,
-    serde::Serialize,
-    serde::Deserialize,
-    typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct ReaderPaymentResponse {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(strip_option, doc = "Sets [`data`](ReaderPaymentResponse::data).")
-    )]
-    pub data: Option<ReaderPaymentResponseData>,
-}
-#[derive(
-    Debug,
-    Clone,
-    Default,
-    PartialEq,
-    serde::Serialize,
-    serde::Deserialize,
-    typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct ReaderPaymentResponseData {
-    /// Caller-supplied correlation identifier that was provided in the request.
-    ///
-    /// Example: `3fa85f64-5717-4562-b3fc-2c963f66afa6`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`client_transaction_id`](ReaderPaymentResponseData::client_transaction_id)."
-        )
-    )]
-    pub client_transaction_id: Option<String>,
-    /// Transaction code returned by the acquirer/processing entity after processing the transaction.
-    ///
-    /// Example: `TEENSK4W2K`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`transaction_code`](ReaderPaymentResponseData::transaction_code)."
-        )
-    )]
-    pub transaction_code: Option<String>,
-}
 /// The status of the reader object gives information about the current state of the reader.
 ///
 /// Possible values:
@@ -263,19 +144,6 @@ pub enum ReaderDeviceModel {
     VirtualSolo,
     #[serde(untagged)]
     Other(String),
-}
-#[derive(
-    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct ReaderPaymentRequestParamsAffiliate {
-    #[builder(setter(
-        into,
-        doc = "Sets [`app_id`](ReaderPaymentRequestParamsAffiliate::app_id)."
-    ))]
-    pub app_id: String,
-    #[builder(setter(into, doc = "Sets [`key`](ReaderPaymentRequestParamsAffiliate::key)."))]
-    pub key: String,
 }
 /// Type of connection used by the device
 ///
@@ -416,19 +284,6 @@ pub struct StatusResponseData {
     #[builder(setter(doc = "Sets [`status`](StatusResponseData::status)."))]
     pub status: StatusResponseDataStatus,
 }
-#[derive(
-    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct CreateGoCheckoutRequestAffiliate {
-    #[builder(setter(
-        into,
-        doc = "Sets [`app_id`](CreateGoCheckoutRequestAffiliate::app_id)."
-    ))]
-    pub app_id: String,
-    #[builder(setter(into, doc = "Sets [`key`](CreateGoCheckoutRequestAffiliate::key)."))]
-    pub key: String,
-}
 /// Returns a list Reader objects.
 #[derive(
     Debug,
@@ -502,44 +357,6 @@ pub struct UpdateRequest {
         setter(strip_option, into, doc = "Sets [`name`](UpdateRequest::name).")
     )]
     pub name: Option<String>,
-}
-/// Payment details to initiate on the reader.
-#[derive(
-    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct CreateGoCheckoutRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`affiliate`](CreateGoCheckoutRequest::affiliate)."
-        )
-    )]
-    pub affiliate: Option<CreateGoCheckoutRequestAffiliate>,
-    /// Caller-supplied correlation identifier, used as the idempotency key.
-    ///
-    /// Example: `19e12390-72cf-4f9f-80b5-b0c8a67fa43f`
-    #[builder(setter(
-        into,
-        doc = "Sets [`client_transaction_id`](CreateGoCheckoutRequest::client_transaction_id)."
-    ))]
-    pub client_transaction_id: String,
-    /// Portion of total_amount that is a tip, in minor units.
-    ///
-    /// Example: `200`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`tip_amount`](CreateGoCheckoutRequest::tip_amount)."
-        )
-    )]
-    pub tip_amount: Option<i64>,
-    #[builder(setter(doc = "Sets [`total_amount`](CreateGoCheckoutRequest::total_amount)."))]
-    pub total_amount: Amount,
 }
 use crate::client::Client;
 pub mod checkouts;
@@ -617,23 +434,6 @@ impl crate::error::ProblemDetails for GetStatusErrorBody {
             Self::BadRequest(problem) => Some(problem),
             Self::Unauthorized(problem) => Some(problem),
             Self::NotFound(problem) => Some(problem),
-        }
-    }
-}
-#[derive(Debug, PartialEq)]
-pub enum CreateGoCheckoutErrorBody {
-    BadRequest(Problem),
-    Unauthorized(Problem),
-    NotFound(Problem),
-    UnprocessableEntity(Problem),
-}
-impl crate::error::ProblemDetails for CreateGoCheckoutErrorBody {
-    fn problem(&self) -> Option<&crate::resources::common::Problem> {
-        match self {
-            Self::BadRequest(problem) => Some(problem),
-            Self::Unauthorized(problem) => Some(problem),
-            Self::NotFound(problem) => Some(problem),
-            Self::UnprocessableEntity(problem) => Some(problem),
         }
     }
 }
@@ -966,80 +766,6 @@ impl<'a> ReadersClient<'a> {
             reqwest::StatusCode::NOT_FOUND => {
                 Err(crate::error::SdkError::from_response(response, |raw| {
                     serde_json::from_slice::<Problem>(raw).map(GetStatusErrorBody::NotFound)
-                })
-                .await)
-            }
-            _ => Err(crate::error::SdkError::unexpected_response(response).await),
-        }
-    }
-    /// Create a Go Reader Payment
-    ///
-    /// Initiates a payment on the SumUp Go terminal identified by the reader ID.
-    ///
-    /// Use `client_transaction_id` as an idempotency key: retrying the request with the same value returns the result of the original payment instead of creating a duplicate.
-    ///
-    /// Responses:
-    /// - 200: Returns the result of the payment initiated on the reader.
-    /// - 400: The request is invalid.
-    /// - 401: Authentication failed or missing required scope.
-    /// - 404: The requested Reader resource does not exist.
-    /// - 422: The request could not be processed as it violates a business rule.
-    pub async fn create_go_checkout(
-        &self,
-        merchant_code: impl AsRef<str>,
-        reader_id: impl AsRef<str>,
-        body: CreateGoCheckoutRequest,
-    ) -> crate::error::SdkResult<ReaderPaymentResponse, CreateGoCheckoutErrorBody> {
-        let path = format!(
-            "/v0/merchants/{}/readers/{}/go-checkout",
-            merchant_code.as_ref(),
-            reader_id.as_ref()
-        );
-        let url = format!("{}{}", self.client.base_url(), path);
-        let mut request = self
-            .client
-            .http_client()
-            .post(&url)
-            .header("User-Agent", crate::version::user_agent())
-            .timeout(self.client.timeout())
-            .json(&body);
-        if let Some(authorization) = self.client.authorization() {
-            request = request.header("Authorization", format!("Bearer {}", authorization));
-        }
-        for (header_name, header_value) in self.client.runtime_headers() {
-            request = request.header(*header_name, header_value);
-        }
-        let response = request.send().await?;
-        let status = response.status();
-        match status {
-            reqwest::StatusCode::OK => {
-                let data: ReaderPaymentResponse = response.json().await?;
-                Ok(data)
-            }
-            reqwest::StatusCode::BAD_REQUEST => {
-                Err(crate::error::SdkError::from_response(response, |raw| {
-                    serde_json::from_slice::<Problem>(raw)
-                        .map(CreateGoCheckoutErrorBody::BadRequest)
-                })
-                .await)
-            }
-            reqwest::StatusCode::UNAUTHORIZED => {
-                Err(crate::error::SdkError::from_response(response, |raw| {
-                    serde_json::from_slice::<Problem>(raw)
-                        .map(CreateGoCheckoutErrorBody::Unauthorized)
-                })
-                .await)
-            }
-            reqwest::StatusCode::NOT_FOUND => {
-                Err(crate::error::SdkError::from_response(response, |raw| {
-                    serde_json::from_slice::<Problem>(raw).map(CreateGoCheckoutErrorBody::NotFound)
-                })
-                .await)
-            }
-            reqwest::StatusCode::UNPROCESSABLE_ENTITY => {
-                Err(crate::error::SdkError::from_response(response, |raw| {
-                    serde_json::from_slice::<Problem>(raw)
-                        .map(CreateGoCheckoutErrorBody::UnprocessableEntity)
                 })
                 .await)
             }

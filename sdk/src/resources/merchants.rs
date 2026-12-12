@@ -2,6 +2,282 @@
 
 //! A Merchant represents a single business which can use SumUp products like payment processing.
 use super::common::*;
+/// An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses is `state`, whereas in Chile it's `region`.
+/// Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored.
+/// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+/// Locations don't support the structured street fields yet and reject them.
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct Address {
+    /// Further street lines after the street name and building number, for example an apartment. At most one line is supported.
+    ///
+    /// Constraints:
+    /// - max items: 1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`additional_address_lines`](Address::additional_address_lines)."
+        )
+    )]
+    pub additional_address_lines: Option<Vec<String>>,
+    /// In Spain, an autonomous community is the first sub-national level of political and administrative division.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Catalonia`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`autonomous_community`](Address::autonomous_community)."
+        )
+    )]
+    pub autonomous_community: Option<String>,
+    /// The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N` for addresses without a number. Requires `street_name`.
+    ///
+    /// Constraints:
+    /// - max length: 10
+    ///
+    /// Example: `1500`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`building_number`](Address::building_number)."
+        )
+    )]
+    pub building_number: Option<String>,
+    /// The city of the address.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Berlin`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`city`](Address::city).")
+    )]
+    pub city: Option<String>,
+    /// In many countries, terms cognate with "commune" are used, referring to the community living in the area and the common interest. Used in countries such as Chile.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Providencia`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`commune`](Address::commune).")
+    )]
+    pub commune: Option<String>,
+    /// An [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code. This definition uses `oneOf` with a two-character string type to allow for support of future countries in client code.
+    ///
+    /// Constraints:
+    /// - pattern: `^[A-Z]{2}$`
+    ///
+    /// Example: `AR`
+    #[builder(setter(into, doc = "Sets [`country`](Address::country)."))]
+    pub country: String,
+    /// A county is a geographic region of a country used for administrative or other purposes in some nations. Used in countries such as Ireland, Romania, etc.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Dublin`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`county`](Address::county).")
+    )]
+    pub county: Option<String>,
+    /// A department (French: département, Spanish: departamento) is an administrative or political division in several countries. Used in countries such as Colombia.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Antioquia`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`department`](Address::department).")
+    )]
+    pub department: Option<String>,
+    /// A district is a type of administrative division that in some countries is managed by the local government. Used in countries such as Portugal.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Lisbon`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`district`](Address::district).")
+    )]
+    pub district: Option<String>,
+    /// A postal address in Ireland.
+    ///
+    /// Constraints:
+    /// - max length: 10
+    ///
+    /// Example: `D02 X285`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`eircode`](Address::eircode).")
+    )]
+    pub eircode: Option<String>,
+    /// A locality represents a suburb or locality as used in postal addresses in Australia.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Kensington`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`locality`](Address::locality).")
+    )]
+    pub locality: Option<String>,
+    /// A municipality is usually a single administrative division having corporate status and powers of self-government or jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as Colombia.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Medellin`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`municipality`](Address::municipality)."
+        )
+    )]
+    pub municipality: Option<String>,
+    /// Locality level of the address. Used in countries such as Brazil or Chile.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Copacabana`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`neighborhood`](Address::neighborhood)."
+        )
+    )]
+    pub neighborhood: Option<String>,
+    /// The postal code (aka. zip code) of the address.
+    ///
+    /// Constraints:
+    /// - max length: 10
+    ///
+    /// Example: `10999`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`post_code`](Address::post_code).")
+    )]
+    pub post_code: Option<String>,
+    /// A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unit of the postal delivery system.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `London`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`post_town`](Address::post_town).")
+    )]
+    pub post_town: Option<String>,
+    /// The province where the address is located. This may not be relevant in some countries.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Ontario`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`province`](Address::province).")
+    )]
+    pub province: Option<String>,
+    /// The region where the address is located. This may not be relevant in some countries.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `Baden-Wuerttemberg`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`region`](Address::region).")
+    )]
+    pub region: Option<String>,
+    /// Most often, a country has a single state, with various administrative divisions. The term "state" is sometimes used to refer to the federated polities that make up the federation. Used in countries such as the United States and Brazil.
+    ///
+    /// Constraints:
+    /// - max length: 60
+    ///
+    /// Example: `California`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`state`](Address::state).")
+    )]
+    pub state: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            doc = "Sets [`street_address`](Address::street_address)."
+        )
+    )]
+    pub street_address: Option<Vec<String>>,
+    /// The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is set. Together with the building number and separator, the composed street line must fit the 100 character database column.
+    ///
+    /// Constraints:
+    /// - max length: 88
+    ///
+    /// Example: `Rua Augusta`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(
+            strip_option,
+            into,
+            doc = "Sets [`street_name`](Address::street_name)."
+        )
+    )]
+    pub street_name: Option<String>,
+    /// A US system of postal codes used by the United States Postal Service (USPS).
+    ///
+    /// Constraints:
+    /// - max length: 10
+    ///
+    /// Example: `94103`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(
+        default,
+        setter(strip_option, into, doc = "Sets [`zip_code`](Address::zip_code).")
+    )]
+    pub zip_code: Option<String>,
+}
 /// Base schema for a Person associated with a Merchant. This can be a legal representative, business owner (ultimate beneficial owner), or an officer. A legal representative is the Person who registered the Merchant with SumUp. They should always have a `user_id`.
 #[derive(
     Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
@@ -13,7 +289,7 @@ pub struct BasePerson {
         default,
         setter(strip_option, doc = "Sets [`address`](BasePerson::address).")
     )]
-    pub address: Option<MerchantsAddress>,
+    pub address: Option<Address>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(
         default,
@@ -124,7 +400,7 @@ pub struct BasePerson {
         default,
         setter(strip_option, doc = "Sets [`identifiers`](BasePerson::identifiers).")
     )]
-    pub identifiers: Option<MerchantsPersonalIdentifiers>,
+    pub identifiers: Option<PersonalIdentifiers>,
     /// The Person's nationality. May be an [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code, but legacy data may not conform to this standard.
     ///
     /// Constraints:
@@ -336,7 +612,7 @@ pub struct BusinessProfile {
         default,
         setter(strip_option, doc = "Sets [`address`](BusinessProfile::address).")
     )]
-    pub address: Option<MerchantsAddress>,
+    pub address: Option<Address>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(
         default,
@@ -451,7 +727,7 @@ pub struct Company {
         default,
         setter(strip_option, doc = "Sets [`address`](Company::address).")
     )]
-    pub address: Option<MerchantsAddress>,
+    pub address: Option<Address>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(
         default,
@@ -531,7 +807,7 @@ pub struct Company {
             doc = "Sets [`trading_address`](Company::trading_address)."
         )
     )]
-    pub trading_address: Option<MerchantsAddress>,
+    pub trading_address: Option<Address>,
     /// HTTP(S) URL of the company's website.
     ///
     /// Constraints:
@@ -748,318 +1024,6 @@ pub struct Merchant {
     )]
     pub version: Option<String>,
 }
-/// An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses is `state`, whereas in Chile it's `region`.
-/// Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored.
-/// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
-/// Locations don't support the structured street fields yet and reject them.
-#[derive(
-    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
-)]
-#[builder(doc)]
-pub struct MerchantsAddress {
-    /// Further street lines after the street name and building number, for example an apartment. At most one line is supported.
-    ///
-    /// Constraints:
-    /// - max items: 1
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`additional_address_lines`](MerchantsAddress::additional_address_lines)."
-        )
-    )]
-    pub additional_address_lines: Option<Vec<String>>,
-    /// In Spain, an autonomous community is the first sub-national level of political and administrative division.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Catalonia`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`autonomous_community`](MerchantsAddress::autonomous_community)."
-        )
-    )]
-    pub autonomous_community: Option<String>,
-    /// The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N` for addresses without a number. Requires `street_name`.
-    ///
-    /// Constraints:
-    /// - max length: 10
-    ///
-    /// Example: `1500`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`building_number`](MerchantsAddress::building_number)."
-        )
-    )]
-    pub building_number: Option<String>,
-    /// The city of the address.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Berlin`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(strip_option, into, doc = "Sets [`city`](MerchantsAddress::city).")
-    )]
-    pub city: Option<String>,
-    /// In many countries, terms cognate with "commune" are used, referring to the community living in the area and the common interest. Used in countries such as Chile.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Providencia`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`commune`](MerchantsAddress::commune)."
-        )
-    )]
-    pub commune: Option<String>,
-    /// An [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code. This definition uses `oneOf` with a two-character string type to allow for support of future countries in client code.
-    ///
-    /// Constraints:
-    /// - pattern: `^[A-Z]{2}$`
-    ///
-    /// Example: `AR`
-    #[builder(setter(into, doc = "Sets [`country`](MerchantsAddress::country)."))]
-    pub country: String,
-    /// A county is a geographic region of a country used for administrative or other purposes in some nations. Used in countries such as Ireland, Romania, etc.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Dublin`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(strip_option, into, doc = "Sets [`county`](MerchantsAddress::county).")
-    )]
-    pub county: Option<String>,
-    /// A department (French: département, Spanish: departamento) is an administrative or political division in several countries. Used in countries such as Colombia.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Antioquia`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`department`](MerchantsAddress::department)."
-        )
-    )]
-    pub department: Option<String>,
-    /// A district is a type of administrative division that in some countries is managed by the local government. Used in countries such as Portugal.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Lisbon`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`district`](MerchantsAddress::district)."
-        )
-    )]
-    pub district: Option<String>,
-    /// A postal address in Ireland.
-    ///
-    /// Constraints:
-    /// - max length: 10
-    ///
-    /// Example: `D02 X285`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`eircode`](MerchantsAddress::eircode)."
-        )
-    )]
-    pub eircode: Option<String>,
-    /// A locality represents a suburb or locality as used in postal addresses in Australia.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Kensington`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`locality`](MerchantsAddress::locality)."
-        )
-    )]
-    pub locality: Option<String>,
-    /// A municipality is usually a single administrative division having corporate status and powers of self-government or jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as Colombia.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Medellin`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`municipality`](MerchantsAddress::municipality)."
-        )
-    )]
-    pub municipality: Option<String>,
-    /// Locality level of the address. Used in countries such as Brazil or Chile.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Copacabana`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`neighborhood`](MerchantsAddress::neighborhood)."
-        )
-    )]
-    pub neighborhood: Option<String>,
-    /// The postal code (aka. zip code) of the address.
-    ///
-    /// Constraints:
-    /// - max length: 10
-    ///
-    /// Example: `10999`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`post_code`](MerchantsAddress::post_code)."
-        )
-    )]
-    pub post_code: Option<String>,
-    /// A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unit of the postal delivery system.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `London`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`post_town`](MerchantsAddress::post_town)."
-        )
-    )]
-    pub post_town: Option<String>,
-    /// The province where the address is located. This may not be relevant in some countries.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Ontario`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`province`](MerchantsAddress::province)."
-        )
-    )]
-    pub province: Option<String>,
-    /// The region where the address is located. This may not be relevant in some countries.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `Baden-Wuerttemberg`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(strip_option, into, doc = "Sets [`region`](MerchantsAddress::region).")
-    )]
-    pub region: Option<String>,
-    /// Most often, a country has a single state, with various administrative divisions. The term "state" is sometimes used to refer to the federated polities that make up the federation. Used in countries such as the United States and Brazil.
-    ///
-    /// Constraints:
-    /// - max length: 60
-    ///
-    /// Example: `California`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(strip_option, into, doc = "Sets [`state`](MerchantsAddress::state).")
-    )]
-    pub state: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            doc = "Sets [`street_address`](MerchantsAddress::street_address)."
-        )
-    )]
-    pub street_address: Option<Vec<String>>,
-    /// The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is set. Together with the building number and separator, the composed street line must fit the 100 character database column.
-    ///
-    /// Constraints:
-    /// - max length: 88
-    ///
-    /// Example: `Rua Augusta`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`street_name`](MerchantsAddress::street_name)."
-        )
-    )]
-    pub street_name: Option<String>,
-    /// A US system of postal codes used by the United States Postal Service (USPS).
-    ///
-    /// Constraints:
-    /// - max length: 10
-    ///
-    /// Example: `94103`
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(
-        default,
-        setter(
-            strip_option,
-            into,
-            doc = "Sets [`zip_code`](MerchantsAddress::zip_code)."
-        )
-    )]
-    pub zip_code: Option<String>,
-}
 /// Object metadata of a Company or a Person, readable by all clients.
 /// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
 /// The public Merchants API doesn't return the `business_explanation` Company attribute.
@@ -1087,11 +1051,6 @@ pub struct MerchantsAttributes {
     )]
     pub additional_properties: std::collections::HashMap<String, String>,
 }
-/// A list of country-specific personal identifiers.
-///
-/// Constraints:
-/// - max items: 5
-pub type MerchantsPersonalIdentifiers = Vec<serde_json::Value>;
 /// A set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
 ///
 /// **Warning**: Updating Meta will overwrite the existing data. Make sure to always include the complete JSON object.
@@ -1142,7 +1101,7 @@ pub struct Person {
         default,
         setter(strip_option, doc = "Sets [`address`](Person::address).")
     )]
-    pub address: Option<MerchantsAddress>,
+    pub address: Option<Address>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(
         default,
@@ -1241,7 +1200,7 @@ pub struct Person {
         default,
         setter(strip_option, doc = "Sets [`identifiers`](Person::identifiers).")
     )]
-    pub identifiers: Option<MerchantsPersonalIdentifiers>,
+    pub identifiers: Option<PersonalIdentifiers>,
     /// The Person's nationality. May be an [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code, but legacy data may not conform to this standard.
     ///
     /// Constraints:
@@ -1308,6 +1267,35 @@ pub struct Person {
     )]
     pub version: Option<String>,
 }
+#[derive(
+    Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
+)]
+#[builder(doc)]
+pub struct PersonalIdentifier {
+    /// The unique reference for the personal identifier type as defined in the country SDK.
+    ///
+    /// Constraints:
+    /// - pattern: `^[a-z]{2}\.[a-z_]+$`
+    ///
+    /// Example: `br.cpf`
+    #[serde(rename = "ref")]
+    #[builder(setter(into, doc = "Sets [`r#ref`](PersonalIdentifier::r#ref)."))]
+    pub r#ref: String,
+    /// The value of the personal identifier.
+    ///
+    /// Constraints:
+    /// - min length: 1
+    /// - max length: 30
+    ///
+    /// Example: `847.060.136-90`
+    #[builder(setter(into, doc = "Sets [`value`](PersonalIdentifier::value)."))]
+    pub value: String,
+}
+/// A list of country-specific personal identifiers.
+///
+/// Constraints:
+/// - max items: 5
+pub type PersonalIdentifiers = Vec<PersonalIdentifier>;
 #[derive(
     Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, typed_builder::TypedBuilder,
 )]
