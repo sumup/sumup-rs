@@ -76,7 +76,7 @@ pub struct Role {
     /// List of permission granted by this role.
     ///
     /// Constraints:
-    /// - max items: 100
+    /// - max items: 256
     #[builder(setter(doc = "Sets [`permissions`](Role::permissions)."))]
     pub permissions: Vec<String>,
     /// The timestamp of when the role was last updated.
@@ -133,7 +133,7 @@ pub struct CreateRequest {
     ///
     /// Constraints:
     /// - min items: 1
-    /// - max items: 100
+    /// - max items: 256
     #[builder(setter(doc = "Sets [`permissions`](CreateRequest::permissions)."))]
     pub permissions: Vec<String>,
 }
@@ -174,7 +174,7 @@ pub struct UpdateRequest {
     ///
     /// Constraints:
     /// - min items: 1
-    /// - max items: 100
+    /// - max items: 256
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(
         default,
