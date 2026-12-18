@@ -655,7 +655,7 @@ pub struct TransactionEventDetails {
             doc = "Sets [`status`](TransactionEventDetails::status)."
         )
     )]
-    pub status: Option<TransactionEventStatus>,
+    pub status: Option<TransactionEventDetailsStatus>,
     /// Date and time of the transaction event.
     ///
     /// Example: `2020-05-25T10:49:42.784Z`
@@ -668,6 +668,53 @@ pub struct TransactionEventDetails {
         )
     )]
     pub timestamp: Option<crate::datetime::DateTime>,
+}
+/// Status of a detailed transaction event in `transaction_events`.
+/// For example, a payout can have status `PAYOUT_CREATED` here while its status in `events` is `SCHEDULED`.
+///
+/// Example: `PAYOUT_CREATED`
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum TransactionEventDetailsStatus {
+    #[serde(rename = "AUTH")]
+    Auth,
+    #[serde(rename = "CHARGEBACK_COLLECTED")]
+    ChargebackCollected,
+    #[serde(rename = "CHARGEBACK_REVERSAL")]
+    ChargebackReversal,
+    #[serde(rename = "CHARGE_BACK")]
+    ChargeBack,
+    #[serde(rename = "MISMATCHED")]
+    Mismatched,
+    #[serde(rename = "NON_COLLECTION")]
+    NonCollection,
+    #[serde(rename = "PAID_OUT")]
+    PaidOut,
+    #[serde(rename = "PAYOUT_CALCULATED")]
+    PayoutCalculated,
+    #[serde(rename = "PAYOUT_CREATED")]
+    PayoutCreated,
+    #[serde(rename = "PAYOUT_FAILED")]
+    PayoutFailed,
+    #[serde(rename = "PENDING")]
+    Pending,
+    #[serde(rename = "RECONCILED")]
+    Reconciled,
+    #[serde(rename = "REFUNDED")]
+    Refunded,
+    #[serde(rename = "REFUND_PENDING")]
+    RefundPending,
+    #[serde(rename = "REPORTED_FRAUD")]
+    ReportedFraud,
+    #[serde(rename = "RETRIEVAL_REQUEST")]
+    RetrievalRequest,
+    #[serde(rename = "SETTLED")]
+    Settled,
+    #[serde(rename = "SETTLED_FOR_DECLINED")]
+    SettledForDeclined,
+    #[serde(rename = "WITHHELD")]
+    Withheld,
+    #[serde(untagged)]
+    Other(String),
 }
 /// Full transaction resource with checkout, payout, and event details.
 #[derive(
