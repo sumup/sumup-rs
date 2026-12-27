@@ -26,5 +26,5 @@ jobs:
       - uses: reviewdog/action-actionlint@d45c560fb3782db3d1dfa463ee1922f9ece3efa5 # v1.85.3
         with:
           filter_mode: nofilter
-          fail_on_error: true
+          fail_level: error
           reporter: github-pr-check
