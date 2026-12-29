@@ -595,7 +595,7 @@ pub struct Branding {
     )]
     pub secondary_color_fg: Option<String>,
 }
-/// Business information about the merchant. This information will be visible to the merchant's customers.
+/// A Merchant's _public_ profile intended to be used for their customers. The information has no regulatory relevance and is voluntarily provided by Users for their Merchant.
 #[derive(
     Debug,
     Clone,
@@ -811,7 +811,6 @@ pub struct Company {
     /// HTTP(S) URL of the company's website.
     ///
     /// Constraints:
-    /// - format: `uri`
     /// - min length: 1
     /// - max length: 255
     ///
