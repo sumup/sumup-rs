@@ -47,7 +47,10 @@ pub struct CodeSample {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     pub http_method: String,
-    pub path: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub event_type: Option<String>,
     pub sample: String,
 }
 
@@ -114,11 +117,42 @@ pub fn generate_code_samples(
                     summary,
                     description,
                     http_method: http_method.to_ascii_uppercase(),
-                    path: path.clone(),
+                    path: Some(path.clone()),
+                    event_type: None,
                     sample,
                 });
             }
         }
+    }
+
+    for event in crate::event::collect_event_definitions(spec)? {
+        let method = event.registration_method();
+        samples.push(CodeSample {
+            id: event.operation_id.clone(),
+            operation_id: event.operation_id,
+            example: None,
+            summary: None,
+            description: None,
+            http_method: "POST".into(),
+            path: None,
+            event_type: Some(event.event_type.clone()),
+            sample: format!(
+                r#"use sumup::Client;
+use sumup::events::EventsHandler;
+
+// Select {} under Event destinations in the SumUp Dashboard.
+pub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {{
+    let secret = std::env::var("SUMUP_EVENT_SECRET")?;
+    let mut events = client.events_handler(secret, |_, _| async {{}});
+    events.{method}(|event, _| async move {{
+        println!("{{}}", event.id);
+    }})?;
+    Ok(events)
+}}
+"#,
+                event.event_type
+            ),
+        });
     }
 
     samples.sort_by(|left, right| left.id.cmp(&right.id));
@@ -430,6 +464,20 @@ mod tests {
         )
         .expect("parse OpenAPI document");
         generate_code_samples(&spec, "test").expect("generate samples")
+    }
+
+    #[test]
+    fn registers_a_typed_webhook_handler() {
+        let generated = catalog();
+        let sample = generated
+            .samples
+            .iter()
+            .find(|s| s.operation_id == "CheckoutPaidWebhook")
+            .unwrap();
+        assert_eq!(sample.event_type.as_deref(), Some("checkouts.paid"));
+        assert!(sample.path.is_none());
+        assert!(sample.sample.contains("events.on_checkout_paid("));
+        assert!(!sample.sample.contains("events.handle("));
     }
 
     #[test]

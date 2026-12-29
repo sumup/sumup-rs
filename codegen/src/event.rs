@@ -4,9 +4,10 @@ use proc_macro2::{Ident, Span, TokenStream};
 use quote::quote;
 
 #[derive(Debug)]
-struct EventDefinition {
+pub(crate) struct EventDefinition {
+    pub(crate) operation_id: String,
     tag: String,
-    event_type: String,
+    pub(crate) event_type: String,
     marker_ident: Ident,
     event_alias_ident: Ident,
     variant_ident: Ident,
@@ -63,7 +64,13 @@ pub fn generate_tag_event_tokens(spec: &OpenAPI, tag: &str) -> Result<TokenStrea
     })
 }
 
-fn collect_event_definitions(spec: &OpenAPI) -> Result<Vec<EventDefinition>, String> {
+impl EventDefinition {
+    pub(crate) fn registration_method(&self) -> String {
+        format!("on_{}", self.marker_ident.to_string().to_snake_case())
+    }
+}
+
+pub(crate) fn collect_event_definitions(spec: &OpenAPI) -> Result<Vec<EventDefinition>, String> {
     let mut definitions = Vec::new();
 
     for (event_type, path_item) in &spec.webhooks {
@@ -100,6 +107,7 @@ fn collect_event_definitions(spec: &OpenAPI) -> Result<Vec<EventDefinition>, Str
         let event_alias_name = format!("{marker_name}Event");
 
         definitions.push(EventDefinition {
+            operation_id: operation_id.to_owned(),
             tag: tag.to_string(),
             event_type: event_type.clone(),
             marker_ident: Ident::new(&marker_name, Span::call_site()),
@@ -121,7 +129,7 @@ fn collect_event_definitions(spec: &OpenAPI) -> Result<Vec<EventDefinition>, Str
 fn generate_events_tokens(definitions: &[EventDefinition]) -> TokenStream {
     let registration_methods = definitions.iter().map(|definition| {
         let method_ident = Ident::new(
-            &format!("on_{}", definition.marker_ident.to_string().to_snake_case()),
+            &definition.registration_method(),
             Span::call_site(),
         );
         let marker_ident = &definition.marker_ident;

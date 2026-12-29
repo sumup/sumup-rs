@@ -194,11 +194,13 @@ fn compile_code_samples(root: &Path, samples: &[codegen::CodeSample]) -> Result<
     std::fs::write(temporary.join("Cargo.toml"), manifest)
         .map_err(|error| format!("Failed to write sample manifest: {error}"))?;
     for (index, sample) in samples.iter().enumerate() {
-        std::fs::write(
-            source_dir.join(format!("sample_{index:03}.rs")),
-            &sample.sample,
-        )
-        .map_err(|error| format!("Failed to write sample {}: {error}", sample.id))?;
+        // Webhook samples only register callbacks and have no entry point.
+        let mut source = sample.sample.clone();
+        if sample.event_type.is_some() {
+            source.push_str("\nfn main() {}\n");
+        }
+        std::fs::write(source_dir.join(format!("sample_{index:03}.rs")), source)
+            .map_err(|error| format!("Failed to write sample {}: {error}", sample.id))?;
     }
 
     let output = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string()))
