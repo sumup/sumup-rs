@@ -135,12 +135,11 @@ pub fn generate_code_samples(
             description: None,
             http_method: "POST".into(),
             path: None,
-            event_type: Some(event.event_type.clone()),
+            event_type: Some(event.event_type),
             sample: format!(
                 r#"use sumup::Client;
 use sumup::events::EventsHandler;
 
-// Select {} under Event destinations in the SumUp Dashboard.
 pub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {{
     let secret = std::env::var("SUMUP_EVENT_SECRET")?;
     let mut events = client.events_handler(secret, |_, _| async {{}});
@@ -149,8 +148,7 @@ pub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::erro
     }})?;
     Ok(events)
 }}
-"#,
-                event.event_type
+"#
             ),
         });
     }
