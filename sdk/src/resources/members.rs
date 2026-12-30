@@ -401,6 +401,7 @@ pub struct CreateRequest {
     /// Constraints:
     /// - min items: 1
     /// - max items: 124
+    /// - items must be unique
     #[builder(setter(doc = "Sets [`roles`](CreateRequest::roles)."))]
     pub roles: Vec<String>,
 }
