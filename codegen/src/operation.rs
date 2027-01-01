@@ -472,6 +472,13 @@ fn build_operation_doc_comment(operation: &openapiv3::Operation) -> Option<Token
         (None, None) => {}
     }
 
+    if let Some(notice) = deprecation_doc(operation) {
+        if !lines.is_empty() {
+            lines.push(String::new());
+        }
+        lines.extend(notice.lines().map(str::to_owned));
+    }
+
     let mut response_lines = Vec::new();
     for (status_code, response_ref) in operation.responses.iter().flatten() {
         let Ok(code) = status_code.parse::<u16>() else {
@@ -501,6 +508,30 @@ fn build_operation_doc_comment(operation: &openapiv3::Operation) -> Option<Token
     } else {
         Some(crate::schema::generate_doc_comment_from_lines(lines))
     }
+}
+
+fn deprecation_doc(operation: &openapiv3::Operation) -> Option<String> {
+    let field = |key| crate::oas::deprecation_field(&operation.extensions, key);
+    let mut parts = Vec::new();
+    if operation.deprecated == Some(true) {
+        parts.push("**Deprecated.**".to_owned());
+    }
+    if let Some(description) = field("description") {
+        parts.push(description.to_owned());
+    }
+    if let Some(date) = field("date") {
+        parts.push(format!("Deprecation on {date}."));
+    }
+    if let Some(sunset) = field("sunset") {
+        parts.push(format!("Sunset on {sunset}."));
+    }
+    if let Some(successor) = field("successor-version") {
+        parts.push(format!("Use `{successor}` instead."));
+    }
+    if let Some(url) = field("documentation") {
+        parts.push(format!("[Documentation]({url})"));
+    }
+    (!parts.is_empty()).then(|| parts.join(" "))
 }
 
 fn format_response_doc_lines(code: u16, description: &str) -> Vec<String> {
@@ -1044,4 +1075,55 @@ fn generate_multi_response_handling(
             }
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn operation_docs_include_migration_details_before_responses() {
+        let operation = serde_json::from_value(json!({
+            "summary": "Get a widget",
+            "deprecated": true,
+            "x-deprecation": {
+                "description": "Use the new API.",
+                "date": "2027-01-01",
+                "sunset": "2027-07-01",
+                "successor-version": "/v2/widgets",
+                "documentation": "https://example.com/guide"
+            },
+            "responses": { "200": { "description": "OK" } }
+        }))
+        .unwrap();
+        let docs = build_operation_doc_comment(&operation).unwrap().to_string();
+        assert!(docs.contains("Get a widget"));
+        assert!(docs.contains("**Deprecated.** Use the new API. Deprecation on 2027-01-01. Sunset on 2027-07-01. Use `/v2/widgets` instead. [Documentation](https://example.com/guide)"));
+    }
+
+    #[test]
+    fn deprecated_operations_ignore_legacy_notices() {
+        let operation = serde_json::from_value(json!({
+            "deprecated": true,
+            "x-deprecation-notice": "Old notice"
+        }))
+        .unwrap();
+        assert_eq!(
+            deprecation_doc(&operation).as_deref(),
+            Some("**Deprecated.**")
+        );
+    }
+
+    #[test]
+    fn a_policy_link_alone_does_not_mark_an_operation_deprecated() {
+        let operation = serde_json::from_value(json!({
+            "x-deprecation": { "documentation": "/policy" }
+        }))
+        .unwrap();
+        assert_eq!(
+            deprecation_doc(&operation).as_deref(),
+            Some("[Documentation](/policy)")
+        );
+    }
 }
