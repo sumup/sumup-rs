@@ -510,26 +510,12 @@ fn build_operation_doc_comment(operation: &openapiv3::Operation) -> Option<Token
 }
 
 fn deprecation_doc(operation: &openapiv3::Operation) -> Option<String> {
-    let details = operation.extensions.get("deprecation");
-    let field = |key: &str| {
-        details?
-            .get(key)?
-            .as_str()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-    };
+    let field = |key| crate::oas::deprecation_field(&operation.extensions, key);
     let mut parts = Vec::new();
     if operation.deprecated == Some(true) {
         parts.push("**Deprecated.**".to_owned());
     }
-    if let Some(description) = field("description").or_else(|| {
-        operation
-            .extensions
-            .get("deprecation-notice")?
-            .as_str()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-    }) {
+    if let Some(description) = field("description") {
         parts.push(description.to_owned());
     }
     if let Some(date) = field("date") {
@@ -1100,7 +1086,6 @@ mod tests {
         let operation = serde_json::from_value(json!({
             "summary": "Get a widget",
             "deprecated": true,
-            "x-deprecation-notice": "Old notice",
             "x-deprecation": {
                 "description": "Use the new API.",
                 "date": "2027-01-01",
@@ -1114,7 +1099,19 @@ mod tests {
         let docs = build_operation_doc_comment(&operation).unwrap().to_string();
         assert!(docs.contains("Get a widget"));
         assert!(docs.contains("**Deprecated.** Use the new API. Deprecation on 2027-01-01. Sunset on 2027-07-01. Use `/v2/widgets` instead. [Documentation](https://example.com/guide)"));
-        assert!(!docs.contains("Old notice"));
+    }
+
+    #[test]
+    fn deprecated_operations_ignore_legacy_notices() {
+        let operation = serde_json::from_value(json!({
+            "deprecated": true,
+            "x-deprecation-notice": "Old notice"
+        }))
+        .unwrap();
+        assert_eq!(
+            deprecation_doc(&operation).as_deref(),
+            Some("**Deprecated.**")
+        );
     }
 
     #[test]

@@ -343,12 +343,7 @@ fn deprecation(s: &ObjectSchema) -> TokenStream {
     if !s.deprecated.unwrap_or(false) {
         return quote! {};
     }
-    if let Some(v) = s
-        .extensions
-        .get("deprecation-notice")
-        .and_then(serde_json::Value::as_str)
-        .map(str::trim)
-    {
+    if let Some(v) = crate::oas::deprecation_field(&s.extensions, "description") {
         quote! {#[deprecated(note=#v)]}
     } else {
         quote! {#[deprecated]}
@@ -866,6 +861,19 @@ fn error_impl(id: &Ident, properties: &Properties, required: &[String]) -> Token
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn deprecated_fields_use_the_structured_description() {
+        let schema: ObjectSchema = serde_json::from_value(serde_json::json!({
+            "deprecated": true,
+            "x-deprecation": {"description": "Use roles."}
+        }))
+        .expect("parse schema");
+        assert_eq!(
+            deprecation(&schema).to_string(),
+            quote! {#[deprecated(note="Use roles.")]}.to_string()
+        );
+    }
 
     #[test]
     fn maps_openapi_31_nullable_type_union() {
