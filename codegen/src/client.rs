@@ -88,6 +88,7 @@ pub(crate) fn generate_client_with_parents(
             authorization: Option<Authorization>,
             timeout: std::time::Duration,
             runtime_info: Vec<(&'static str, String)>,
+            logging: bool,
         }
 
         impl Client {
@@ -126,6 +127,20 @@ pub(crate) fn generate_client_with_parents(
                     authorization,
                     timeout: std::time::Duration::from_secs(10),
                     runtime_info: crate::version::runtime_info(),
+                    logging: false,
+                }
+            }
+
+            /// Enables SDK logging through the application's `log` implementation.
+            /// Logging is disabled by default.
+            pub fn with_logging(mut self) -> Self {
+                self.logging = true;
+                self
+            }
+
+            pub(crate) fn report_deprecation(&self, headers: &reqwest::header::HeaderMap) {
+                if self.logging {
+                    crate::deprecation::log_deprecation(headers);
                 }
             }
 

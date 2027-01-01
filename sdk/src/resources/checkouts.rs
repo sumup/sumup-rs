@@ -2699,6 +2699,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.query(&[("checkout_reference", value)]);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -2749,6 +2750,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::CREATED => {
@@ -2810,6 +2812,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -2864,6 +2867,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -2916,6 +2920,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -2977,6 +2982,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -3052,6 +3058,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.query(&[("currency", value)]);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -3107,6 +3114,7 @@ impl<'a> CheckoutsClient<'a> {
             request = request.json(&body);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

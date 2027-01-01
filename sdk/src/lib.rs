@@ -188,6 +188,7 @@ pub mod api_version;
 pub mod auth;
 pub mod client;
 pub mod datetime;
+mod deprecation;
 pub mod error;
 mod event;
 pub mod events;

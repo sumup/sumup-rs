@@ -27,6 +27,7 @@ hmac = "0.13"
 jiff = { version = "1", default-features = false, features = [
   "serde",
 ], optional = true }
+log = "0.4"
 reqwest = { version = "0.13", default-features = false, features = [
   "json",
   "query",

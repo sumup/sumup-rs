@@ -133,6 +133,7 @@ impl<'a> TokensClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

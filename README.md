@@ -59,6 +59,12 @@ let client = Client::default()
     .with_authorization(Authorization::api_key("your_api_key"));
 ```
 
+## Logging
+
+SDK logging is off by default. Use `Client::new().with_logging()` to send SDK messages to your application's `log` implementation. The SDK does not install a global logger.
+
+When logging is enabled, the SDK logs “SumUp API deprecation notice” at warning level for each response with a valid `Deprecation` or `Sunset` date. The warning includes the dates and any documentation and replacement links provided by the API. Use your logger to filter or limit repeated warnings.
+
 ## Handling errors
 
 API errors retain their HTTP status, headers, and original response bytes. Read typed

@@ -2135,6 +2135,7 @@ impl<'a> TransactionsClient<'a> {
             request = request.json(&body);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::CREATED => {
@@ -2218,6 +2219,7 @@ impl<'a> TransactionsClient<'a> {
             request = request.query(&[("client_transaction_id", value)]);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -2311,6 +2313,7 @@ impl<'a> TransactionsClient<'a> {
             request = request.query(&[("oldest_ref", value)]);
         }
         let response = request.send().await?;
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

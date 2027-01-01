@@ -157,3 +157,50 @@ async fn path_arguments_accept_borrowed_and_owned_strings() {
     readers.delete(&merchant_code, &reader_id).await.unwrap();
     readers.delete(merchant_code, reader_id).await.unwrap();
 }
+
+#[tokio::test]
+async fn logging_is_opt_in_and_preserves_api_errors() {
+    struct Logger(std::sync::Mutex<Vec<String>>);
+
+    impl log::Log for Logger {
+        fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+            metadata.level() == log::Level::Warn
+        }
+        fn log(&self, record: &log::Record<'_>) {
+            if self.enabled(record.metadata()) {
+                self.0.lock().unwrap().push(record.args().to_string());
+            }
+        }
+        fn flush(&self) {}
+    }
+
+    static LOGGER: Logger = Logger(std::sync::Mutex::new(Vec::new()));
+    log::set_logger(&LOGGER).unwrap();
+    log::set_max_level(log::LevelFilter::Warn);
+
+    let server = MockServer::start().await;
+    let client = Client::new().with_base_url(server.uri());
+    let response = ResponseTemplate::new(401)
+        .set_body_json(json!({"title": "Unauthorized"}))
+        .insert_header("Deprecation", "@1798761600")
+        .insert_header(
+            "Link",
+            r#"</next>; rel="next", </v2>; rel="successor-version", </guide>; rel="deprecation""#,
+        );
+    Mock::given(method("GET"))
+        .respond_with(response.insert_header("Sunset", "Thu, 01 Jul 2027 00:00:00 GMT"))
+        .mount(&server)
+        .await;
+    client.checkouts().get("quiet").await.unwrap_err();
+    assert!(LOGGER.0.lock().unwrap().is_empty());
+    let client = client.with_logging();
+    let err = client.checkouts().get("first").await.unwrap_err();
+    assert_eq!(err.status(), Some(reqwest::StatusCode::UNAUTHORIZED));
+    client.clone().checkouts().get("second").await.unwrap_err();
+    let logs = LOGGER.0.lock().unwrap();
+    assert_eq!(logs.len(), 2);
+    assert_eq!(
+        logs[0],
+        "SumUp API deprecation notice. Deprecated as of 2027-01-01T00:00:00Z. Scheduled for removal on 2027-07-01T00:00:00Z. Use /v2 instead. See /guide"
+    );
+}
