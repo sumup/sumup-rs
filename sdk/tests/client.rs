@@ -164,7 +164,7 @@ async fn logging_is_opt_in_and_preserves_api_errors() {
 
     impl log::Log for Logger {
         fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
-            metadata.target() == "sumup.api.deprecation" && metadata.level() == log::Level::Warn
+            metadata.level() == log::Level::Warn
         }
         fn log(&self, record: &log::Record<'_>) {
             if self.enabled(record.metadata()) {
@@ -199,8 +199,8 @@ async fn logging_is_opt_in_and_preserves_api_errors() {
     client.clone().checkouts().get("second").await.unwrap_err();
     let logs = LOGGER.0.lock().unwrap();
     assert_eq!(logs.len(), 2);
-    for value in ["GetCheckout", "2027-01-01", "2027-07-01", "/v2", "/guide"] {
-        assert!(logs[0].contains(value));
-    }
-    assert!(!logs[0].contains("first"));
+    assert_eq!(
+        logs[0],
+        "SumUp API deprecation notice. Deprecated as of 2027-01-01T00:00:00Z. Scheduled for removal on 2027-07-01T00:00:00Z. Use /v2 instead. See /guide"
+    );
 }

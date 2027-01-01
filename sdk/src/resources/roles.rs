@@ -286,8 +286,7 @@ impl<'a> RolesClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
-        self.client
-            .report_deprecation("ListMerchantRoles", response.headers());
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -332,8 +331,7 @@ impl<'a> RolesClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
-        self.client
-            .report_deprecation("CreateMerchantRole", response.headers());
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::CREATED => {
@@ -387,8 +385,7 @@ impl<'a> RolesClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
-        self.client
-            .report_deprecation("DeleteMerchantRole", response.headers());
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => Ok(()),
@@ -438,8 +435,7 @@ impl<'a> RolesClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
-        self.client
-            .report_deprecation("GetMerchantRole", response.headers());
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -491,8 +487,7 @@ impl<'a> RolesClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
-        self.client
-            .report_deprecation("UpdateMerchantRole", response.headers());
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

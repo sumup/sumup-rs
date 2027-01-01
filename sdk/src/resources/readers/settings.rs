@@ -331,8 +331,7 @@ impl<'a> ReaderSettingsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
-        self.client
-            .report_deprecation("GetReaderSettings", response.headers());
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -406,8 +405,7 @@ impl<'a> ReaderSettingsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
-        self.client
-            .report_deprecation("UpdateReaderSettings", response.headers());
+        self.client.report_deprecation(response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

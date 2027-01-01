@@ -1,7 +1,7 @@
 use crate::datetime::DateTime;
 use reqwest::header::HeaderMap;
 
-pub(crate) fn log_deprecation(operation_id: &str, headers: &HeaderMap) {
+pub(crate) fn log_deprecation(headers: &HeaderMap) {
     let header = |name| headers.get(name)?.to_str().ok();
     let seconds = header("deprecation")
         .and_then(|value| value.strip_prefix('@'))
@@ -46,9 +46,19 @@ pub(crate) fn log_deprecation(operation_id: &str, headers: &HeaderMap) {
     }
     // A logger failure must not mask an API error or interrupt a payment.
     let _ = std::panic::catch_unwind(|| {
-        log::warn!(
-            target: "sumup.api.deprecation",
-            "operation={operation_id} deprecated_at={deprecated_at:?} sunset_at={sunset_at:?} successor_version={successor_version:?} documentation={documentation:?}"
-        );
+        let mut message = String::from("SumUp API deprecation notice.");
+        if let Some(date) = deprecated_at {
+            message.push_str(&format!(" Deprecated as of {date:?}."));
+        }
+        if let Some(date) = sunset_at {
+            message.push_str(&format!(" Scheduled for removal on {date:?}."));
+        }
+        if let Some(url) = successor_version {
+            message.push_str(&format!(" Use {url} instead."));
+        }
+        if let Some(url) = documentation {
+            message.push_str(&format!(" See {url}"));
+        }
+        log::warn!("{message}");
     });
 }

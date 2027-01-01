@@ -54,13 +54,9 @@ impl Client {
         self.logging = true;
         self
     }
-    pub(crate) fn report_deprecation(
-        &self,
-        operation_id: &'static str,
-        headers: &reqwest::header::HeaderMap,
-    ) {
+    pub(crate) fn report_deprecation(&self, headers: &reqwest::header::HeaderMap) {
         if self.logging {
-            crate::deprecation::log_deprecation(operation_id, headers);
+            crate::deprecation::log_deprecation(headers);
         }
     }
     /// Overrides the underlying HTTP client used for requests.
