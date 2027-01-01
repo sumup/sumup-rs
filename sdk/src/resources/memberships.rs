@@ -37,9 +37,7 @@ pub struct Membership {
     )]
     pub metadata: Option<Metadata>,
     /// User's permissions.
-    #[deprecated(
-        note = "Permissions include only legacy permissions, please use roles instead. Member access is based on their roles within a given resource and the permissions these roles grant."
-    )]
+    #[deprecated]
     #[builder(setter(doc = "Sets [`permissions`](Membership::permissions)."))]
     pub permissions: Vec<String>,
     #[builder(setter(doc = "Sets [`resource`](Membership::resource)."))]
