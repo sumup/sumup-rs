@@ -2239,6 +2239,8 @@ impl<'a> SalesClient<'a> {
             request = request.query(&[("pagination_limit", value)]);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("ListSalesV10", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -2310,6 +2312,8 @@ impl<'a> SalesClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("SearchSalesV10", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -2379,6 +2383,8 @@ impl<'a> SalesClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("GetSaleV10", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

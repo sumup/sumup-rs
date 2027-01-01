@@ -11,6 +11,7 @@ pub struct Client {
     authorization: Option<Authorization>,
     timeout: std::time::Duration,
     runtime_info: Vec<(&'static str, String)>,
+    deprecations: Option<std::sync::Arc<crate::deprecation::Deprecations>>,
 }
 impl Client {
     /// Returns a `reqwest::ClientBuilder` configured with the SDK's default headers.
@@ -44,6 +45,31 @@ impl Client {
             authorization,
             timeout: std::time::Duration::from_secs(10),
             runtime_info: crate::version::runtime_info(),
+            deprecations: Some(Default::default()),
+        }
+    }
+    /// Replaces the default API deprecation warnings on standard error.
+    pub fn with_deprecation_handler(
+        mut self,
+        handler: impl Fn(crate::DeprecationNotice) + Send + Sync + 'static,
+    ) -> Self {
+        self.deprecations = Some(std::sync::Arc::new(crate::deprecation::Deprecations::new(
+            handler,
+        )));
+        self
+    }
+    /// Disables API deprecation warnings for this client.
+    pub fn without_deprecation_warnings(mut self) -> Self {
+        self.deprecations = None;
+        self
+    }
+    pub(crate) fn report_deprecation(
+        &self,
+        operation_id: &'static str,
+        headers: &reqwest::header::HeaderMap,
+    ) {
+        if let Some(warnings) = &self.deprecations {
+            warnings.report(operation_id, headers);
         }
     }
     /// Overrides the underlying HTTP client used for requests.

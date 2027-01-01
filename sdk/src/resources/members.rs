@@ -571,6 +571,8 @@ impl<'a> MembersClient<'a> {
             request = request.query(&[("roles", value)]);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("ListMerchantMembers", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -620,6 +622,8 @@ impl<'a> MembersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("CreateMerchantMember", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::CREATED => {
@@ -679,6 +683,8 @@ impl<'a> MembersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("DeleteMerchantMember", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => Ok(()),
@@ -728,6 +734,8 @@ impl<'a> MembersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("GetMerchantMember", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -782,6 +790,8 @@ impl<'a> MembersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("UpdateMerchantMember", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

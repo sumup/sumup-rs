@@ -1098,6 +1098,8 @@ impl<'a> ReceiptsClient<'a> {
             request = request.query(&[("tx_event_id", value)]);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("GetReceipt", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

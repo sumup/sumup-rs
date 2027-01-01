@@ -239,6 +239,8 @@ impl<'a> PayoutsClient<'a> {
             request = request.query(&[("order", value)]);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("ListPayoutsV1", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

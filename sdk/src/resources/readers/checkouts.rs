@@ -1033,6 +1033,8 @@ impl<'a> ReaderCheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("CreateReaderCheckout", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::CREATED => {
@@ -1100,6 +1102,8 @@ impl<'a> ReaderCheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("GetReaderCheckout", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -1168,6 +1172,8 @@ impl<'a> ReaderCheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("CreateReaderTerminate", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::ACCEPTED => Ok(()),
@@ -1237,6 +1243,8 @@ impl<'a> ReaderCheckoutsClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("CreateGoReaderCheckout", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

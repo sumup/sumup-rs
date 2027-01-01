@@ -59,6 +59,12 @@ let client = Client::default()
     .with_authorization(Authorization::api_key("your_api_key"));
 ```
 
+## API deprecation warnings
+
+When a response includes a valid `Deprecation` or `Sunset` date, the client warns through standard error once per operation. It warns again if the dates or links change. The notice includes the OpenAPI operation ID, available dates, and any replacement and documentation links.
+
+Use `Client::new().without_deprecation_warnings()` to disable warnings or `.with_deprecation_handler(|notice| { /* ... */ })` to handle each `DeprecationNotice` yourself. Clones share notice history.
+
 ## Handling errors
 
 API errors retain their HTTP status, headers, and original response bytes. Read typed

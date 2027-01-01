@@ -351,6 +351,8 @@ impl<'a> CustomersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("CreateCustomer", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::CREATED => {
@@ -414,6 +416,8 @@ impl<'a> CustomersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("GetCustomer", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -473,6 +477,8 @@ impl<'a> CustomersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("UpdateCustomer", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -532,6 +538,8 @@ impl<'a> CustomersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("ListPaymentInstruments", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -596,6 +604,8 @@ impl<'a> CustomersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("DeactivatePaymentInstrument", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::NO_CONTENT => Ok(()),

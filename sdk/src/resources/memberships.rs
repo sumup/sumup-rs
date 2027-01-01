@@ -362,6 +362,8 @@ impl<'a> MembershipsClient<'a> {
             request = request.query(&[("roles", value)]);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("ListMemberships", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

@@ -476,6 +476,8 @@ impl<'a> ReadersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("ListReaders", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -521,6 +523,8 @@ impl<'a> ReadersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("CreateReader", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::CREATED => {
@@ -579,6 +583,8 @@ impl<'a> ReadersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("DeleteReader", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => Ok(()),
@@ -622,6 +628,8 @@ impl<'a> ReadersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("GetReader", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -673,6 +681,8 @@ impl<'a> ReadersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("UpdateReader", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {
@@ -745,6 +755,8 @@ impl<'a> ReadersClient<'a> {
             request = request.header(*header_name, header_value);
         }
         let response = request.send().await?;
+        self.client
+            .report_deprecation("GetReaderStatus", response.headers());
         let status = response.status();
         match status {
             reqwest::StatusCode::OK => {

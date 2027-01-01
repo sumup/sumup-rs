@@ -157,3 +157,56 @@ async fn path_arguments_accept_borrowed_and_owned_strings() {
     readers.delete(&merchant_code, &reader_id).await.unwrap();
     readers.delete(merchant_code, reader_id).await.unwrap();
 }
+
+#[tokio::test]
+async fn deprecation_notices_are_shared_by_clones_and_preserve_api_errors() {
+    let server = MockServer::start().await;
+    let (send, notices) = std::sync::mpsc::channel();
+    let client = Client::new()
+        .with_base_url(server.uri())
+        .with_deprecation_handler(move |notice| {
+            send.send(notice).unwrap();
+        });
+    let response = ResponseTemplate::new(401)
+        .set_body_json(json!({"title": "Unauthorized"}))
+        .insert_header("Deprecation", "@1798761600")
+        .insert_header(
+            "Link",
+            r#"</next>; rel="next", </v2>; rel="successor-version", </guide>; rel="deprecation""#,
+        );
+    let initial = Mock::given(method("GET"))
+        .respond_with(response.clone())
+        .mount_as_scoped(&server)
+        .await;
+    let err = client.checkouts().get("first").await.unwrap_err();
+    assert_eq!(err.status(), Some(reqwest::StatusCode::UNAUTHORIZED));
+    client.clone().checkouts().get("second").await.unwrap_err();
+    let notice = notices.try_recv().unwrap();
+    assert_eq!(notice.operation_id, "GetCheckout");
+    assert_eq!(
+        notice.deprecated_at,
+        Some("2027-01-01T00:00:00Z".parse().unwrap())
+    );
+    assert_eq!(notice.successor_version.as_deref(), Some("/v2"));
+    assert_eq!(notice.documentation.as_deref(), Some("/guide"));
+    assert!(notices.try_recv().is_err());
+
+    drop(initial);
+    Mock::given(method("GET"))
+        .respond_with(response.insert_header("Sunset", "Thu, 01 Jul 2027 00:00:00 GMT"))
+        .mount(&server)
+        .await;
+    client
+        .clone()
+        .without_deprecation_warnings()
+        .checkouts()
+        .get("third")
+        .await
+        .unwrap_err();
+    assert!(notices.try_recv().is_err());
+    client.checkouts().get("fourth").await.unwrap_err();
+    assert_eq!(
+        notices.try_recv().unwrap().sunset_at,
+        Some("2027-07-01T00:00:00Z".parse().unwrap())
+    );
+}

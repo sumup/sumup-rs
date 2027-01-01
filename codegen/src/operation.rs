@@ -306,6 +306,7 @@ fn generate_operation_method(
             #path_construction
             let url = format!("{}{}", self.client.base_url(), path);
             #request_send
+            self.client.report_deprecation(#operation_id, response.headers());
             #response_handling
         }
     };

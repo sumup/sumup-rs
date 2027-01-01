@@ -188,6 +188,7 @@ pub mod api_version;
 pub mod auth;
 pub mod client;
 pub mod datetime;
+mod deprecation;
 pub mod error;
 mod event;
 pub mod events;
@@ -203,6 +204,7 @@ pub mod resources;
 pub use crate::resources::*;
 pub use auth::Authorization;
 pub use client::Client;
+pub use deprecation::DeprecationNotice;
 pub use error::{
     ApiErrorResponse, ProblemDetails, ResponseError, SdkError, SdkResult, UnknownApiBody,
 };
