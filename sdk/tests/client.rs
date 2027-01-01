@@ -159,14 +159,27 @@ async fn path_arguments_accept_borrowed_and_owned_strings() {
 }
 
 #[tokio::test]
-async fn deprecation_notices_are_shared_by_clones_and_preserve_api_errors() {
+async fn logging_is_opt_in_and_preserves_api_errors() {
+    struct Logger(std::sync::Mutex<Vec<String>>);
+
+    impl log::Log for Logger {
+        fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+            metadata.target() == "sumup.api.deprecation" && metadata.level() == log::Level::Warn
+        }
+        fn log(&self, record: &log::Record<'_>) {
+            if self.enabled(record.metadata()) {
+                self.0.lock().unwrap().push(record.args().to_string());
+            }
+        }
+        fn flush(&self) {}
+    }
+
+    static LOGGER: Logger = Logger(std::sync::Mutex::new(Vec::new()));
+    log::set_logger(&LOGGER).unwrap();
+    log::set_max_level(log::LevelFilter::Warn);
+
     let server = MockServer::start().await;
-    let (send, notices) = std::sync::mpsc::channel();
-    let client = Client::new()
-        .with_base_url(server.uri())
-        .with_deprecation_handler(move |notice| {
-            send.send(notice).unwrap();
-        });
+    let client = Client::new().with_base_url(server.uri());
     let response = ResponseTemplate::new(401)
         .set_body_json(json!({"title": "Unauthorized"}))
         .insert_header("Deprecation", "@1798761600")
@@ -174,39 +187,20 @@ async fn deprecation_notices_are_shared_by_clones_and_preserve_api_errors() {
             "Link",
             r#"</next>; rel="next", </v2>; rel="successor-version", </guide>; rel="deprecation""#,
         );
-    let initial = Mock::given(method("GET"))
-        .respond_with(response.clone())
-        .mount_as_scoped(&server)
-        .await;
-    let err = client.checkouts().get("first").await.unwrap_err();
-    assert_eq!(err.status(), Some(reqwest::StatusCode::UNAUTHORIZED));
-    client.clone().checkouts().get("second").await.unwrap_err();
-    let notice = notices.try_recv().unwrap();
-    assert_eq!(notice.operation_id, "GetCheckout");
-    assert_eq!(
-        notice.deprecated_at,
-        Some("2027-01-01T00:00:00Z".parse().unwrap())
-    );
-    assert_eq!(notice.successor_version.as_deref(), Some("/v2"));
-    assert_eq!(notice.documentation.as_deref(), Some("/guide"));
-    assert!(notices.try_recv().is_err());
-
-    drop(initial);
     Mock::given(method("GET"))
         .respond_with(response.insert_header("Sunset", "Thu, 01 Jul 2027 00:00:00 GMT"))
         .mount(&server)
         .await;
-    client
-        .clone()
-        .without_deprecation_warnings()
-        .checkouts()
-        .get("third")
-        .await
-        .unwrap_err();
-    assert!(notices.try_recv().is_err());
-    client.checkouts().get("fourth").await.unwrap_err();
-    assert_eq!(
-        notices.try_recv().unwrap().sunset_at,
-        Some("2027-07-01T00:00:00Z".parse().unwrap())
-    );
+    client.checkouts().get("quiet").await.unwrap_err();
+    assert!(LOGGER.0.lock().unwrap().is_empty());
+    let client = client.with_logging();
+    let err = client.checkouts().get("first").await.unwrap_err();
+    assert_eq!(err.status(), Some(reqwest::StatusCode::UNAUTHORIZED));
+    client.clone().checkouts().get("second").await.unwrap_err();
+    let logs = LOGGER.0.lock().unwrap();
+    assert_eq!(logs.len(), 2);
+    for value in ["GetCheckout", "2027-01-01", "2027-07-01", "/v2", "/guide"] {
+        assert!(logs[0].contains(value));
+    }
+    assert!(!logs[0].contains("first"));
 }

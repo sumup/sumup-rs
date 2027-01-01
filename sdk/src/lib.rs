@@ -204,7 +204,6 @@ pub mod resources;
 pub use crate::resources::*;
 pub use auth::Authorization;
 pub use client::Client;
-pub use deprecation::DeprecationNotice;
 pub use error::{
     ApiErrorResponse, ProblemDetails, ResponseError, SdkError, SdkResult, UnknownApiBody,
 };

@@ -1929,6 +1929,7 @@ dependencies = [
  "hex",
  "hmac",
  "jiff",
+ "log",
  "oauth2",
  "reqwest 0.13.5",
  "serde",

@@ -11,7 +11,7 @@ pub struct Client {
     authorization: Option<Authorization>,
     timeout: std::time::Duration,
     runtime_info: Vec<(&'static str, String)>,
-    deprecations: Option<std::sync::Arc<crate::deprecation::Deprecations>>,
+    logging: bool,
 }
 impl Client {
     /// Returns a `reqwest::ClientBuilder` configured with the SDK's default headers.
@@ -45,22 +45,13 @@ impl Client {
             authorization,
             timeout: std::time::Duration::from_secs(10),
             runtime_info: crate::version::runtime_info(),
-            deprecations: Some(Default::default()),
+            logging: false,
         }
     }
-    /// Replaces the default API deprecation warnings on standard error.
-    pub fn with_deprecation_handler(
-        mut self,
-        handler: impl Fn(crate::DeprecationNotice) + Send + Sync + 'static,
-    ) -> Self {
-        self.deprecations = Some(std::sync::Arc::new(crate::deprecation::Deprecations::new(
-            handler,
-        )));
-        self
-    }
-    /// Disables API deprecation warnings for this client.
-    pub fn without_deprecation_warnings(mut self) -> Self {
-        self.deprecations = None;
+    /// Enables SDK logging through the application's `log` implementation.
+    /// Logging is disabled by default.
+    pub fn with_logging(mut self) -> Self {
+        self.logging = true;
         self
     }
     pub(crate) fn report_deprecation(
@@ -68,8 +59,8 @@ impl Client {
         operation_id: &'static str,
         headers: &reqwest::header::HeaderMap,
     ) {
-        if let Some(warnings) = &self.deprecations {
-            warnings.report(operation_id, headers);
+        if self.logging {
+            crate::deprecation::log_deprecation(operation_id, headers);
         }
     }
     /// Overrides the underlying HTTP client used for requests.

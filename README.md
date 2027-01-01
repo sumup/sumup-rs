@@ -59,11 +59,11 @@ let client = Client::default()
     .with_authorization(Authorization::api_key("your_api_key"));
 ```
 
-## API deprecation warnings
+## Logging
 
-When a response includes a valid `Deprecation` or `Sunset` date, the client warns through standard error once per operation. It warns again if the dates or links change. The notice includes the OpenAPI operation ID, available dates, and any replacement and documentation links.
+SDK logging is off by default. Use `Client::new().with_logging()` to send SDK messages to your application's `log` implementation. The SDK does not install a global logger.
 
-Use `Client::new().without_deprecation_warnings()` to disable warnings or `.with_deprecation_handler(|notice| { /* ... */ })` to handle each `DeprecationNotice` yourself. Clones share notice history.
+Each response with a valid `Deprecation` or `Sunset` date produces a `sumup.api.deprecation` warning when logging is enabled. The warning includes the operation ID, available dates, and any replacement and documentation links. Use your logger to filter or limit repeated warnings.
 
 ## Handling errors
 
