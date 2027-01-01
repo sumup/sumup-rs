@@ -35,8 +35,8 @@ pub(crate) fn generate_client_with_parents(
     // Build a map of tag names to their deprecation notices.
     let mut tag_deprecations: HashMap<String, String> = HashMap::new();
     for tag in &spec.tags {
-        if let Some(serde_json::Value::String(notice)) = tag.extensions.get("deprecation-notice") {
-            tag_deprecations.insert(tag.name.clone(), notice.clone());
+        if let Some(notice) = crate::oas::deprecation_description(&tag.extensions) {
+            tag_deprecations.insert(tag.name.clone(), notice.to_owned());
         }
     }
 

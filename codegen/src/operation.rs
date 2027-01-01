@@ -522,14 +522,7 @@ fn deprecation_doc(operation: &openapiv3::Operation) -> Option<String> {
     if operation.deprecated == Some(true) {
         parts.push("**Deprecated.**".to_owned());
     }
-    if let Some(description) = field("description").or_else(|| {
-        operation
-            .extensions
-            .get("deprecation-notice")?
-            .as_str()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-    }) {
+    if let Some(description) = crate::oas::deprecation_description(&operation.extensions) {
         parts.push(description.to_owned());
     }
     if let Some(date) = field("date") {

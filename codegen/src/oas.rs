@@ -1,5 +1,19 @@
 use oas3::spec::{ObjectSchema, SchemaType as Type, SchemaTypeSet as TypeSet};
 
+pub(crate) fn deprecation_description(
+    extensions: &oas3::Map<String, serde_json::Value>,
+) -> Option<&str> {
+    fn text(value: &serde_json::Value) -> Option<&str> {
+        value.as_str().map(str::trim).filter(|s| !s.is_empty())
+    }
+
+    extensions
+        .get("deprecation")
+        .and_then(|details| details.get("description"))
+        .and_then(text)
+        .or_else(|| extensions.get("deprecation-notice").and_then(text))
+}
+
 pub(crate) fn schema_type(schema: &ObjectSchema) -> Option<Type> {
     match schema.schema_type.as_ref()? {
         TypeSet::Single(schema_type) => Some(*schema_type),
