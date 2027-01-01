@@ -67,9 +67,7 @@ pub struct Member {
     )]
     pub metadata: Option<Metadata>,
     /// User's permissions.
-    #[deprecated(
-        note = "Permissions include only legacy permissions, please use roles instead. Member access is based on roles within a given resource and the permissions these roles grant."
-    )]
+    #[deprecated]
     #[builder(setter(doc = "Sets [`permissions`](Member::permissions)."))]
     pub permissions: Vec<String>,
     /// User's roles.
@@ -153,7 +151,7 @@ pub struct MembershipUser {
     /// True if the user is a service account.
     ///
     /// Example: `false`
-    #[deprecated(note = "Rely on `type` instead.")]
+    #[deprecated]
     #[builder(setter(
         doc = "Sets [`service_account_user`](MembershipUser::service_account_user)."
     ))]
@@ -164,7 +162,7 @@ pub struct MembershipUser {
     /// True if the user is a virtual user (operator).
     ///
     /// Example: `false`
-    #[deprecated(note = "Rely on `type` instead.")]
+    #[deprecated]
     #[builder(setter(doc = "Sets [`virtual_user`](MembershipUser::virtual_user)."))]
     pub virtual_user: bool,
 }
